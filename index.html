@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>目覚まし時計</title>
+  <meta name="description" content="美しいデザインの目覚まし時計アプリ。複数のアラームを設定できます。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7c6eff" />
+  <!-- iOS Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="目覚まし時計" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+</head>
+
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="header-title">⏰ 目覚まし時計</h1>
+      <p class="header-subtitle" id="date-display"></p>
+    </header>
+
+    <!-- Clock Section -->
+    <section class="clock-section">
+      <!-- Analog Clock -->
+      <div class="analog-clock" id="analog-clock">
+        <div class="clock-face">
+          <!-- Hour marks -->
+          <div class="hour-marks" id="hour-marks"></div>
+          <!-- Hands -->
+          <div class="hand hour-hand" id="hour-hand"></div>
+          <div class="hand minute-hand" id="minute-hand"></div>
+          <div class="hand second-hand" id="second-hand"></div>
+          <div class="clock-center"></div>
+        </div>
+      </div>
+
+      <!-- Digital Clock -->
+      <div class="digital-clock">
+        <div class="digital-time" id="digital-time">00:00:00</div>
+        <div class="digital-ampm" id="digital-ampm">AM</div>
+      </div>
+    </section>
+
+    <!-- Add Alarm -->
+    <section class="add-alarm-section">
+      <h2 class="section-title">アラームを追加</h2>
+      <div class="alarm-form" id="alarm-form">
+        <div class="time-inputs">
+          <div class="input-group">
+            <label for="alarm-hours">時</label>
+            <input type="number" id="alarm-hours" min="0" max="23" value="7" placeholder="07" />
+          </div>
+          <div class="colon">:</div>
+          <div class="input-group">
+            <label for="alarm-minutes">分</label>
+            <input type="number" id="alarm-minutes" min="0" max="59" value="0" placeholder="00" />
+          </div>
+        </div>
+        <div class="alarm-label-input">
+          <input type="text" id="alarm-label" placeholder="ラベル (例: 起床)" maxlength="20" />
+        </div>
+        <div class="repeat-days">
+          <span class="repeat-label">繰り返し</span>
+          <div class="days-selector">
+            <button class="day-btn" data-day="0" id="day-0">日</button>
+            <button class="day-btn" data-day="1" id="day-1">月</button>
+            <button class="day-btn" data-day="2" id="day-2">火</button>
+            <button class="day-btn" data-day="3" id="day-3">水</button>
+            <button class="day-btn" data-day="4" id="day-4">木</button>
+            <button class="day-btn" data-day="5" id="day-5">金</button>
+            <button class="day-btn" data-day="6" id="day-6">土</button>
+          </div>
+        </div>
+        <button class="add-btn" id="add-alarm-btn">
+          <span class="add-btn-icon">＋</span>
+          <span>アラームを追加</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Smart Alarm -->
+    <section class="add-alarm-section smart-alarm-section">
+      <h2 class="section-title">🌅 スマートアラーム</h2>
+      <p class="smart-alarm-desc">起きたい時刻から逆算して、複数のアラームを自動設定します</p>
+      <div class="alarm-form">
+        <div class="time-inputs">
+          <div class="input-group">
+            <label for="smart-hours">時</label>
+            <input type="number" id="smart-hours" min="0" max="23" value="7" placeholder="07" />
+          </div>
+          <div class="colon">:</div>
+          <div class="input-group">
+            <label for="smart-minutes">分</label>
+            <input type="number" id="smart-minutes" min="0" max="59" value="0" placeholder="00" />
+          </div>
+        </div>
+
+        <!-- Interval selector -->
+        <div class="smart-row">
+          <span class="repeat-label">間隔</span>
+          <div class="smart-options">
+            <button class="smart-opt-btn active" data-interval="5" id="interval-5">5分</button>
+            <button class="smart-opt-btn" data-interval="10" id="interval-10">10分</button>
+            <button class="smart-opt-btn" data-interval="15" id="interval-15">15分</button>
+          </div>
+        </div>
+
+        <!-- Count selector -->
+        <div class="smart-row">
+          <span class="repeat-label">回数</span>
+          <div class="smart-options">
+            <button class="smart-opt-btn" data-count="2" id="count-2">2回</button>
+            <button class="smart-opt-btn active" data-count="3" id="count-3">3回</button>
+            <button class="smart-opt-btn" data-count="4" id="count-4">4回</button>
+            <button class="smart-opt-btn" data-count="5" id="count-5">5回</button>
+          </div>
+        </div>
+
+        <!-- Repeat Days -->
+        <div class="repeat-days">
+          <span class="repeat-label">繰り返し</span>
+          <div class="days-selector" id="smart-days-selector">
+            <button class="day-btn" data-smart-day="0">日</button>
+            <button class="day-btn" data-smart-day="1">月</button>
+            <button class="day-btn" data-smart-day="2">火</button>
+            <button class="day-btn" data-smart-day="3">水</button>
+            <button class="day-btn" data-smart-day="4">木</button>
+            <button class="day-btn" data-smart-day="5">金</button>
+            <button class="day-btn" data-smart-day="6">土</button>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="smart-preview" id="smart-preview"></div>
+
+        <button class="add-btn smart-add-btn" id="smart-alarm-btn">
+          <span class="add-btn-icon">🌅</span>
+          <span>まとめてセット</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Alarms List -->
+    <section class="alarms-section">
+      <h2 class="section-title">設定済みアラーム</h2>
+      <div class="alarms-list" id="alarms-list">
+        <div class="no-alarms" id="no-alarms">
+          <span class="no-alarms-icon">🔕</span>
+          <p>アラームが設定されていません</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Alarm Ringing Modal -->
+  <div class="alarm-modal" id="alarm-modal">
+    <div class="modal-content">
+      <div class="alarm-bell">🔔</div>
+      <h2 class="modal-title">アラーム！</h2>
+      <p class="modal-alarm-time" id="modal-alarm-time"></p>
+      <p class="modal-alarm-label" id="modal-alarm-label"></p>
+      <div class="modal-buttons">
+        <button class="snooze-btn" id="snooze-btn">
+          💤 スヌーズ (5分)
+        </button>
+        <button class="stop-btn" id="stop-btn">
+          ✋ 止める
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(r => console.log('SW registered:', r.scope))
+          .catch(e => console.warn('SW registration failed:', e));
+      });
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+
+</html>

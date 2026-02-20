@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>アイコン生成</title>
+    <style>
+        body {
+            background: #0d0f1a;
+            color: #e8eaf6;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            gap: 24px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+        }
+
+        canvas {
+            border-radius: 22%;
+            box-shadow: 0 0 40px rgba(124, 110, 255, 0.5);
+        }
+
+        .btns {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #7c6eff, #a78bfa);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        p {
+            color: #9fa8da;
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🎨 PWAアイコン生成ツール</h1>
+    <canvas id="c" width="512" height="512"></canvas>
+    <div class="btns">
+        <button onclick="download(512,'icon-512.png')">512×512 保存</button>
+        <button onclick="download(192,'icon-192.png')">192×192 保存</button>
+    </div>
+    <p>保存したファイルを <code>icons/</code> フォルダに入れてください。<br>（このファイルをブラウザで開いて２つのボタンを押すだけです）</p>
+
+    <script>
+        const c = document.getElementById('c');
+        const ctx = c.getContext('2d');
+
+        function drawIcon(size) {
+            const cv = document.createElement('canvas');
+            cv.width = cv.height = size;
+            const g = cv.getContext('2d');
+            const cx = size / 2, cy = size / 2, r = size * 0.38;
+
+            // Background
+            const bg = g.createRadialGradient(cx, cy * 0.7, 0, cx, cy, size * 0.8);
+            bg.addColorStop(0, '#1a1035');
+            bg.addColorStop(1, '#0d0f1a');
+            g.fillStyle = bg;
+            g.fillRect(0, 0, size, size);
+
+            // Glow
+            const glow = g.createRadialGradient(cx, cy, 0, cx, cy, r * 1.5);
+            glow.addColorStop(0, 'rgba(124,110,255,0.35)');
+            glow.addColorStop(1, 'rgba(124,110,255,0)');
+            g.fillStyle = glow;
+            g.beginPath(); g.arc(cx, cy, r * 1.5, 0, Math.PI * 2); g.fill();
+
+            // Clock face
+            g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
+            const face = g.createRadialGradient(cx - r * 0.2, cy - r * 0.2, 0, cx, cy, r);
+            face.addColorStop(0, 'rgba(255,255,255,0.08)');
+            face.addColorStop(1, 'rgba(255,255,255,0.02)');
+            g.fillStyle = face; g.fill();
+            g.strokeStyle = 'rgba(124,110,255,0.6)'; g.lineWidth = size * 0.012; g.stroke();
+
+            // Hour marks
+            for (let i = 0; i < 12; i++) {
+                const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                const isMaj = i % 3 === 0;
+                const len = isMaj ? r * 0.18 : r * 0.1;
+                g.beginPath();
+                g.moveTo(cx + Math.cos(ang) * (r - size * 0.01), cy + Math.sin(ang) * (r - size * 0.01));
+                g.lineTo(cx + Math.cos(ang) * (r - len), cy + Math.sin(ang) * (r - len));
+                g.strokeStyle = isMaj ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)';
+                g.lineWidth = isMaj ? size * 0.014 : size * 0.008;
+                g.lineCap = 'round'; g.stroke();
+            }
+
+            // Helper to draw hand
+            function hand(angle, length, width, color) {
+                g.save();
+                g.translate(cx, cy); g.rotate(angle);
+                g.beginPath();
+                g.moveTo(0, size * 0.04);
+                g.lineTo(0, -length);
+                g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'round'; g.stroke();
+                g.restore();
+            }
+
+            // Hands (10:10:30 pose)
+            hand(-Math.PI / 6 * 4, r * 0.55, size * 0.034, '#a78bfa');   // hour ~10
+            hand(-Math.PI / 6 * 1, r * 0.77, size * 0.024, '#4dd0e1');    // minute ~2
+            hand(Math.PI / 6 * 3, r * 0.84, size * 0.014, '#f06292');    // second ~6
+
+            // Glow on hands
+            g.shadowColor = '#7c6eff'; g.shadowBlur = size * 0.06;
+            hand(-Math.PI / 6 * 4, r * 0.55, size * 0.014, 'rgba(167,139,250,0.5)');
+            g.shadowColor = '#4dd0e1';
+            hand(-Math.PI / 6 * 1, r * 0.77, size * 0.01, 'rgba(77,208,225,0.5)');
+            g.shadowBlur = 0;
+
+            // Center dot
+            g.beginPath(); g.arc(cx, cy, size * 0.032, 0, Math.PI * 2);
+            const cd = g.createRadialGradient(cx, cy, 0, cx, cy, size * 0.032);
+            cd.addColorStop(0, '#f48fb1'); cd.addColorStop(1, '#f06292');
+            g.fillStyle = cd; g.fill();
+            g.shadowColor = '#f06292'; g.shadowBlur = size * 0.05; g.fill(); g.shadowBlur = 0;
+
+            return cv;
+        }
+
+        // Draw preview on main canvas
+        const preview = drawIcon(512);
+        ctx.drawImage(preview, 0, 0);
+
+        function download(size, filename) {
+            const cv = drawIcon(size);
+            const a = document.createElement('a');
+            a.href = cv.toDataURL('image/png');
+            a.download = filename;
+            a.click();
+        }
+    </script>
+</body>
+
+</html>
